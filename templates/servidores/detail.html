@@ -175,7 +175,12 @@
 
 {% if historial %}
 <div class="card">
-  <div class="card-header">📅 Historial de Quincenas</div>
+  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+    <span>📅 Historial de Quincenas</span>
+    {% if 'info_basica' in opciones_permitidas %}
+    <a href="{% url 'info_basica_list' %}?servidor_id={{ servidor.pk }}&vista=todas" class="btn-outline btn-sm">Ver historial completo →</a>
+    {% endif %}
+  </div>
   <div class="card-body">
     <div class="text-muted" style="margin-bottom:10px;font-size:13px;">
       Cada quincena es una fotografía de cómo quedó ese periodo (plaza y datos personales tal como se

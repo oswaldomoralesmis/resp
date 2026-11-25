@@ -418,6 +418,17 @@ class InformacionBasicaListView(LoginRequiredMixin, PermisoRequeridoMixin, ListV
             InformacionBasica.objects.select_related('servidor', 'dependencia', 'estatus_plaza', 'carga_origen'),
             self.request.user,
         )
+        # Historial completo de una plaza o de un servidor (link desde sus
+        # respectivos detalles, que ya muestran un vistazo truncado) — se
+        # combinan con '&vista=todas' para traer TODO el histórico, no solo
+        # lo vigente.
+        id_plaza = self.request.GET.get('id_plaza', '').strip()
+        if id_plaza:
+            qs = qs.filter(id_plaza=id_plaza)
+        servidor_id = self.request.GET.get('servidor_id', '')
+        if servidor_id:
+            qs = qs.filter(servidor_id=servidor_id)
+
         carga_pk = self.request.GET.get('carga', '')
         if carga_pk:
             # Ver lo que generó ESA carga en particular importa sin importar
@@ -456,6 +467,9 @@ class InformacionBasicaListView(LoginRequiredMixin, PermisoRequeridoMixin, ListV
         ctx['titulo'] = 'Información Básica'
         ctx['vista'] = self.request.GET.get('vista', 'vigentes')
         ctx['carga_filtro'] = self.request.GET.get('carga', '')
+        ctx['id_plaza_filtro'] = self.request.GET.get('id_plaza', '')
+        servidor_id = self.request.GET.get('servidor_id', '')
+        ctx['servidor_filtro'] = ServidorPublico.objects.filter(pk=servidor_id).first() if servidor_id else None
         return ctx
 
 

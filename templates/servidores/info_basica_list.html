@@ -16,6 +16,15 @@
       <span>Mostrando solo los registros generados por la <strong>Carga #{{ carga_filtro }}</strong>.</span>
       <a href="{% url 'carga_detalle' carga_filtro %}" class="btn-outline btn-sm">← Ver esa carga</a>
     </div>
+    {% elif id_plaza_filtro %}
+    <div class="alert-resp alert-info">
+      <span>Mostrando el historial completo de la <strong>Plaza {{ id_plaza_filtro }}</strong>.</span>
+    </div>
+    {% elif servidor_filtro %}
+    <div class="alert-resp alert-info" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Mostrando el historial completo de <strong>{{ servidor_filtro.nombre_completo }}</strong> ({{ servidor_filtro.rfc }}).</span>
+      <a href="{% url 'servidor_detail' servidor_filtro.pk %}" class="btn-outline btn-sm">← Ver su detalle</a>
+    </div>
     {% endif %}
     <form method="get" style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
       <div class="search-bar"><span>🔍</span>
