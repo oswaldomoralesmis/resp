@@ -24,7 +24,7 @@ RFC_REGEX = re.compile(r'^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$')
 
 CURP_REGEX = re.compile(
     r'^[A-Z][AEIOUX][A-Z]{2}\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[HM]'
-    r'(AS|BC|BS|CC|CS|CH|CL|CM|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QO|QR|SL|SP|SR|TC|TS|TL|VZ|YN|ZS|NE)'
+    r'(AS|BC|BS|CC|CS|CH|CL|CM|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SL|SP|SR|TC|TS|TL|VZ|YN|ZS|NE)'
     r'[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$'
 )
 
