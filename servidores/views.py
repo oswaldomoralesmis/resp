@@ -7,7 +7,7 @@ from django.views.generic import ListView, CreateView, UpdateView, DetailView
 from django.urls import reverse_lazy
 from django.db import transaction, connection
 from django.core.management.color import no_style
-from django.db.models import Q, Count, Value
+from django.db.models import Q, Count, Value, Case, When, IntegerField
 from django.db.models.functions import Concat
 from django.contrib import messages
 from django.http import Http404, HttpResponse
@@ -498,16 +498,32 @@ class PuestoListView(LoginRequiredMixin, PermisoRequeridoMixin, ListView):
             ),
             self.request.user, 'proyecto__dependencia',
         )
-        q = self.request.GET.get('q', '')
+        q = self.request.GET.get('q', '').strip()
         if q:
+            # Determinante NO es dato de búsqueda (es un código corto que
+            # genera demasiados falsos positivos). id_plaza es casi siempre
+            # numérico y una búsqueda por substring ("60") puede coincidir
+            # con cientos de otras plazas ("1600", "6003", ...) y dejar la
+            # coincidencia EXACTA enterrada varias páginas más abajo — por
+            # eso se ordena primero la coincidencia exacta de id_plaza.
             qs = qs.filter(
-                Q(id_plaza__icontains=q) | Q(determinante__icontains=q) | Q(proyecto__clave__icontains=q) |
+                Q(id_plaza__icontains=q) | Q(proyecto__clave__icontains=q) |
                 Q(proyecto__dependencia__clave__icontains=q) |
                 Q(servidor_actual__rfc__icontains=q)
-            )
+            ).annotate(
+                _coincidencia_exacta=Case(
+                    When(id_plaza__iexact=q, then=0), default=1, output_field=IntegerField(),
+                )
+            ).order_by('_coincidencia_exacta', 'proyecto', 'id_plaza')
         estatus = self.request.GET.get('estatus', '')
         if estatus:
             qs = qs.filter(estatus_plaza_id=estatus)
+        dependencia_id = self.request.GET.get('dependencia', '')
+        if dependencia_id:
+            qs = qs.filter(proyecto__dependencia_id=dependencia_id)
+        sindicato_id = self.request.GET.get('sindicato', '')
+        if sindicato_id:
+            qs = qs.filter(servidor_actual__sindicato_id=sindicato_id)
         return qs
 
     def get_context_data(self, **kwargs):
@@ -516,6 +532,10 @@ class PuestoListView(LoginRequiredMixin, PermisoRequeridoMixin, ListView):
         ctx['q'] = self.request.GET.get('q', '')
         ctx['estatus'] = self.request.GET.get('estatus', '')
         ctx['estatus_choices'] = EstatusPlaza.objects.all()
+        ctx['dependencia'] = self.request.GET.get('dependencia', '')
+        ctx['dependencias'] = filtrar_por_dependencia(Dependencia.objects.all(), self.request.user, 'pk')
+        ctx['sindicato'] = self.request.GET.get('sindicato', '')
+        ctx['sindicatos'] = Sindicato.objects.all().order_by('clave')
 
         puestos_visibles = filtrar_por_dependencia(Puesto.objects.all(), self.request.user, 'proyecto__dependencia')
         resumen = list(

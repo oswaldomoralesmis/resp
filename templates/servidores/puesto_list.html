@@ -25,9 +25,21 @@
   <div class="card-body">
     <form method="get" style="margin-bottom:16px; display:flex; gap:8px; flex-wrap:wrap;">
       <div class="search-bar"><span>🔍</span>
-        <input type="text" name="q" value="{{ q }}" placeholder="ID plaza, Determinante, clave proyecto, dependencia, RFC...">
+        <input type="text" name="q" value="{{ q }}" placeholder="ID plaza, clave proyecto, dependencia, RFC...">
         <button type="submit">Buscar</button>
       </div>
+      <select name="dependencia" class="form-select" style="max-width:220px;" onchange="this.form.submit()">
+        <option value="">Todas las dependencias</option>
+        {% for d in dependencias %}
+        <option value="{{ d.pk }}" {% if dependencia == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.clave }} - {{ d.descripcion }}</option>
+        {% endfor %}
+      </select>
+      <select name="sindicato" class="form-select" style="max-width:200px;" onchange="this.form.submit()">
+        <option value="">Todos los sindicatos</option>
+        {% for s in sindicatos %}
+        <option value="{{ s.pk }}" {% if sindicato == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.clave }} - {{ s.descripcion }}</option>
+        {% endfor %}
+      </select>
       <select name="estatus" class="form-select" style="max-width:180px;" onchange="this.form.submit()">
         <option value="">Todos los estatus</option>
         {% for e in estatus_choices %}
@@ -66,9 +78,9 @@
     </div>
     {% if is_paginated %}
     <div class="pagination-resp">
-      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&estatus={{ estatus }}" class="page-btn">‹</a>{% endif %}
+      {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ q }}&estatus={{ estatus }}&dependencia={{ dependencia }}&sindicato={{ sindicato }}" class="page-btn">‹</a>{% endif %}
       <span class="page-btn active">{{ page_obj.number }}</span>
-      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&estatus={{ estatus }}" class="page-btn">›</a>{% endif %}
+      {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ q }}&estatus={{ estatus }}&dependencia={{ dependencia }}&sindicato={{ sindicato }}" class="page-btn">›</a>{% endif %}
     </div>
     {% endif %}
   </div>
